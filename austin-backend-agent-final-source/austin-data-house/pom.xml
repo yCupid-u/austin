@@ -32,6 +32,19 @@
             <scope>provided</scope>
         </dependency>
     </dependencies>
+    <repositories>
+        <!-- Hive's legacy Pentaho aggregate designer dependency is not available from Maven Central. -->
+        <repository>
+            <id>huaweicloud-sdk-public</id>
+            <url>https://repo.huaweicloud.com/repository/maven/huaweicloudsdk/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
     <build>
         <plugins>
             <plugin>
