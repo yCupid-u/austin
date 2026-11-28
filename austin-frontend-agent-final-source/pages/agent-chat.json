@@ -1,0 +1,144 @@
+{
+  "type": "page",
+  "title": "消息智能诊断 Agent",
+  "body": [
+    {
+      "type": "alert",
+      "level": "info",
+      "showIcon": true,
+      "body": "输入 messageId 和你的问题，Agent 会查询 Austin 最近 72 小时的消息链路，并说明消息最后到达的位置、确认依据和建议。未配置大模型时仍会使用确定性诊断规则。"
+    },
+    {
+      "type": "form",
+      "name": "agentDiagnosisForm",
+      "title": "诊断消息",
+      "mode": "horizontal",
+      "api": {
+        "method": "post",
+        "url": "${ls:backend_url}/agent/chat",
+        "headers": {
+          "X-Operator-Id": "${ls:openId || 'anonymous'}",
+          "X-Tenant-Id": "${ls:tenantId || 'default'}"
+        },
+        "data": {
+          "messageId": "${messageId}",
+          "question": "${question}"
+        }
+      },
+      "body": [
+        {
+          "type": "input-text",
+          "name": "messageId",
+          "label": "消息 ID",
+          "required": true,
+          "clearable": true,
+          "placeholder": "请输入发送接口返回的 messageId"
+        },
+        {
+          "type": "textarea",
+          "name": "question",
+          "label": "你的问题",
+          "required": true,
+          "minRows": 3,
+          "maxRows": 8,
+          "value": "为什么这条消息没有发送成功？现在到哪里了？",
+          "placeholder": "例如：为什么这条消息没有发送成功？现在到哪里了？"
+        }
+      ],
+      "actions": [
+        {
+          "type": "submit",
+          "label": "开始诊断",
+          "level": "primary",
+          "icon": "fa fa-search"
+        },
+        {
+          "type": "reset",
+          "label": "清空"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "panel",
+      "title": "Agent 结论",
+      "visibleOn": "${answer}",
+      "body": [
+        {
+          "type": "tpl",
+          "tpl": "<div style=\"white-space: pre-wrap; line-height: 1.8;\">${answer}</div>"
+        },
+        {
+          "type": "remark",
+          "content": "modelEnhanced=true 表示结论经过大模型组织语言；无论是否启用大模型，诊断事实均来自 Austin 链路数据。",
+          "placement": "right"
+        },
+        {
+          "type": "property",
+          "column": 3,
+          "items": [
+            {
+              "label": "消息 ID",
+              "content": "${diagnosis.messageId}"
+            },
+            {
+              "label": "当前阶段",
+              "content": "${diagnosis.currentStage}"
+            },
+            {
+              "label": "结论置信度",
+              "content": "${diagnosis.confidence}"
+            },
+            {
+              "label": "模型增强",
+              "content": "${modelEnhanced ? '已启用' : '未启用'}"
+            },
+            {
+              "label": "请求 ID",
+              "content": "${requestId}"
+            },
+            {
+              "label": "处理耗时",
+              "content": "${durationMs} ms"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "消息链路时间线",
+      "visibleOn": "${diagnosis.timeline && diagnosis.timeline.length}",
+      "body": [
+        {
+          "type": "table",
+          "source": "${diagnosis.timeline}",
+          "columns": [
+            {
+              "name": "time",
+              "label": "时间"
+            },
+            {
+              "name": "state",
+              "label": "状态码"
+            },
+            {
+              "name": "stateName",
+              "label": "阶段"
+            },
+            {
+              "name": "description",
+              "label": "说明"
+            },
+            {
+              "name": "businessId",
+              "label": "Business ID"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

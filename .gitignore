@@ -1,0 +1,9 @@
+*.zip
+.idea/
+.vscode/
+**/target/
+**/node_modules/
+.env
+.env.*
+!.env.example
+logs/
